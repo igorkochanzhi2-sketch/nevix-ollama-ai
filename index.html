@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><title>NEVIX AI</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#111;--panel2:#181818;--line:#2b2b2b;--muted:#929292;--fg:#f4f4f4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.app{min-height:100dvh;display:grid;grid-template-columns:245px 1fr}.side{background:#0d0d0d;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:22px}
+.brand{font-weight:850;letter-spacing:1.5px;display:flex;gap:10px;align-items:center}.logo{width:35px;height:35px;border:1px solid #555;border-radius:11px;display:grid;place-items:center;font-size:18px}
+.kicker{font-size:10px;color:#777;letter-spacing:2px;margin-left:45px;margin-top:-19px}
+.new{background:#eee;color:#111;border:0;border-radius:10px;padding:11px;text-align:left;font-weight:700}
+.small{font-size:10px;color:#777;letter-spacing:1.5px}.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;color:#999;font-size:12px}
+.main{min-width:0;display:flex;flex-direction:column;min-height:100dvh}.top{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;gap:12px}
+select,input{background:#151515;color:#fff;border:1px solid #363636;border-radius:9px;padding:10px;outline:none}select{max-width:250px}
+.ghost{background:transparent;color:#bbb;border:1px solid #363636;border-radius:9px;padding:9px 11px;font-size:12px}
+.content{width:min(850px,100%);margin:auto;padding:28px 20px 16px;display:flex;flex:1;flex-direction:column}
+.banner{font-size:12px;color:#aaa;border:1px solid #333;background:#121212;border-radius:10px;padding:10px 12px;margin-bottom:18px}
+.welcome{text-align:center;margin:auto auto 28px;max-width:530px}.mark{width:58px;height:58px;border:1px solid #444;border-radius:18px;display:grid;place-items:center;margin:0 auto 17px;font-size:25px;font-weight:800}
+h1{font-size:27px;margin:0 0 7px;letter-spacing:-.7px}.welcome p{color:#999;margin:0;font-size:14px}
+.messages{display:flex;flex-direction:column;gap:18px;padding-bottom:24px}.msg{display:flex;gap:11px}.avatar{flex:0 0 30px;height:30px;border:1px solid #444;border-radius:9px;display:grid;place-items:center;font-size:10px;font-weight:800}.user .avatar{background:#eee;color:#111}
+.body{min-width:0;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;padding-top:2px}.who{font-size:11px;color:#888;margin-bottom:5px}
+.composer{border:1px solid #383838;background:#111;border-radius:15px;padding:12px}textarea{width:100%;min-height:54px;max-height:180px;resize:vertical;background:transparent;color:#fff;border:0;outline:0;padding:6px}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px}.hint{font-size:11px;color:#777}.send,.primary{background:#eee;color:#111;border:0;border-radius:9px;padding:9px 15px;font-weight:750}.send:disabled{opacity:.5}
+.foot{text-align:center;color:#666;font-size:10px;margin-top:11px}
+.modalbg{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:4}.modal{width:min(460px,100%);background:#121212;border:1px solid #3a3a3a;border-radius:16px;padding:21px}.modal h2{margin:0 0 7px;font-size:19px}.modal p{font-size:13px;color:#999;margin:0 0 15px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:12px;color:#aaa}.field input{width:100%}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.err{font-size:12px;color:#ffaaaa;white-space:pre-wrap;margin-top:10px}
+@media(max-width:680px){.app{grid-template-columns:1fr}.side{display:none}.top{height:58px;padding:0 12px}.content{padding:19px 13px 13px}.welcome{margin-top:12vh}h1{font-size:24px}.top .ghost{padding:8px}}
+</style></head>
+<body>
+<div class="app">
+<aside class="side"><div><div class="brand"><div class="logo">N</div>NEVIX AI</div><div class="kicker">OLLAMA CLOUD</div></div>
+<button class="new" id="newChat">＋　Новый чат</button><div><div class="small">РАЗГОВОРЫ</div><div style="padding:10px;color:#aaa;font-size:13px">Текущий диалог</div></div>
+<div class="sidefoot"><div id="status">● Сервер не проверен</div><div style="margin-top:9px">Ключ Ollama хранится на сервере, не в браузере.</div></div></aside>
+<main class="main"><header class="top"><div style="display:flex;align-items:center;gap:10px;min-width:0"><span class="small">МОДЕЛЬ</span><select id="model"><option>Загрузка…</option></select></div><div style="display:flex;gap:7px"><button class="ghost" id="refresh">Обновить</button><button class="ghost" id="settings">Сервер</button></div></header>
+<section class="content"><div class="banner">Безопасная схема: браузер обращается к серверу NEVIX, а секретный API-ключ Ollama остаётся на сервере.</div>
+<div class="welcome" id="welcome"><div class="mark">N</div><h1>Что будем изучать?</h1><p>Выбери доступную облачную модель и начни диалог.</p></div>
+<div class="messages" id="messages"></div>
+<div class="composer"><textarea id="prompt" rows="2" placeholder="Напиши сообщение…"></textarea><div class="bottom"><span class="hint" id="hint">Enter — отправить · Shift + Enter — перенос</span><button class="send" id="send">Отправить ↑</button></div></div><div class="foot">NEVIX AI · powered by Ollama</div></section></main></div>
+<div class="modalbg" id="modal"><div class="modal"><h2>Адрес сервера NEVIX</h2><p>Вставь адрес своего развёрнутого сервера. API-ключ сюда вводить не нужно.</p><div class="field"><label>URL СЕРВЕРА</label><input id="serverUrl" placeholder="https://твой-сервис.onrender.com"></div><div class="err" id="modalError"></div><div class="actions"><button class="ghost" id="close">Отмена</button><button class="primary" id="save">Сохранить</button></div></div></div>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ let server=localStorage.getItem('nevix_server_url')||location.origin;
+ let history=[],busy=false;
+ function setStatus(s){$('status').textContent=s}
+ function showModal(){$('serverUrl').value=server==='null'?'':server;$('modalError').textContent='';$('modal').style.display='flex'}
+ function addMessage(role,content){history.push({role,content});render()}
+ function render(){
+  $('welcome').style.display=history.length?'none':'block';$('messages').innerHTML='';
+  history.forEach(m=>{const row=document.createElement('div');row.className='msg '+(m.role==='user'?'user':'assistant');const av=document.createElement('div');av.className='avatar';av.textContent=m.role==='user'?'ВЫ':'N';const b=document.createElement('div');b.className='body';const who=document.createElement('div');who.className='who';who.textContent=m.role==='user'?'Вы':$('model').value;const t=document.createElement('div');t.textContent=m.content;b.append(who,t);row.append(av,b);$('messages').append(row)});
+  window.scrollTo(0,document.body.scrollHeight);
+ }
+ async function api(path,options={}){
+  const root=server.replace(/\/+$/,'');const r=await fetch(root+path,{...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+  const data=await r.json().catch(()=>({error:'Сервер вернул не JSON'}));
+  if(!r.ok)throw new Error(data.error||('HTTP '+r.status));return data;
+ }
+ async function loadModels(){
+  setStatus('● Проверяю сервер…');$('model').innerHTML='<option>Загрузка…</option>';
+  try{const data=await api('/api/models');const models=data.models||[];
+   $('model').innerHTML='';
+   if(!models.length){$('model').innerHTML='<option value="">Нет доступных моделей</option>';setStatus('● Модели не найдены');return}
+   models.forEach(m=>{const o=document.createElement('option');o.value=m.name;o.textContent=m.name;$('model').append(o)});
+   setStatus('● Сервер подключён · '+models.length+' моделей');
+  }catch(e){$('model').innerHTML='<option value="">Нет соединения</option>';setStatus('● '+e.message);$('welcome').querySelector('p').textContent='Нажми «Сервер» и укажи адрес backend-сервера. Если он ещё не развёрнут, смотри README.'}
+ }
+ async function send(){
+  const text=$('prompt').value.trim();if(!text||busy)return;
+  if(!$('model').value){showModal();return}
+  addMessage('user',text);$('prompt').value='';busy=true;$('send').disabled=true;$('hint').textContent='Модель отвечает…';
+  const placeholder={role:'assistant',content:'Думаю…'};history.push(placeholder);render();
+  try{
+   const data=await api('/api/chat',{method:'POST',body:JSON.stringify({model:$('model').value,messages:history.slice(0,-1)})});
+   placeholder.content=data.message?.content||'Модель вернула пустой ответ.';
+  }catch(e){placeholder.content='Не удалось получить ответ: '+e.message}
+  busy=false;$('send').disabled=false;$('hint').textContent='Enter — отправить · Shift + Enter — перенос';render();
+ }
+ $('settings').onclick=showModal;$('close').onclick=()=>$('modal').style.display='none';
+ $('save').onclick=()=>{const v=$('serverUrl').value.trim().replace(/\/+$/,'');if(!/^https?:\/\//i.test(v)){ $('modalError').textContent='Укажи полный адрес, начинающийся с https://';return}server=v;localStorage.setItem('nevix_server_url',server);$('modal').style.display='none';loadModels()};
+ $('refresh').onclick=loadModels;$('send').onclick=send;$('newChat').onclick=()=>{if(!busy){history=[];render()}};
+ $('prompt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+ if(server===location.origin && location.protocol!=='file:'){loadModels()}else{showModal();setStatus('● Укажи адрес сервера')}
+})();
+</script></body></html>
