@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 3000;
 const OLLAMA_URL = "https://ollama.com";
 
 app.use(express.json({ limit: "2mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(express.static(__dirname));
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", service: "NEVIX AI" });
